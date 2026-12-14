@@ -1,0 +1,186 @@
+TAREA DE METAMEMORIA CON FUENTES FALSAS (versión para navegador, jsPsych)
+=======================================================================
+
+Diseño: la tarea original (E-Prime) con todos los bloques armados como su lista 05A, con
+las listas de la versión 2 (14-12-2026): en cada pregunta, una alternativa es un par de la
+lista memorizada y la otra, el distractor, junta una figura de esa lista con una de otra
+lista (ver CÓMO ESTÁN ARMADAS LAS LISTAS).
+
+CONTENIDO
+  index.html            Abre la tarea (en el repositorio de GitHub, con GitHub Pages).
+  tarea.js              Pantallas y flujo de la tarea. Los parámetros están al inicio (CONFIG).
+  listas.js             Las 3 listas fijas y la práctica (iguales para todos los participantes),
+                        versión 2.
+  listas.csv            Las mismas listas en una tabla, para revisarlas o reportarlas.
+  diapositivas.js/.css  Diapositivas de instrucciones (adaptadas de la tarea original).
+  img/                  Logos (CIAE, IE) e ícono usados en las diapositivas.
+  jspsych/              Librería jsPsych 8.3 (licencia MIT) y la extensión de DataPipe (extension-pipe.js).
+  fuentes/              FUENTEFALSA.ttf: la fuente de la tarea original (26 figuras; mayúsculas y
+                        minúsculas son iguales). Cada figura es una cuadrícula de celdas cuadradas;
+                        fuentefalsa_glifos.js las tiene copiadas sin cambios y la tarea las dibuja
+                        con trazo normal, sin suavizado ni negrita (bordes nítidos).
+                        inter.css: fuente Inter (licencia SIL OFL, ver Inter-OFL.txt), incrustada
+                        para todo el texto y para las letras de la práctica.
+  herramientas/         Scripts de Python que generaron listas.js y fuentefalsa_glifos.js
+                        (extraer_glifos.py). generar_listas.py hizo las listas de la versión 1
+                        (las del piloto, guardadas en listas_v1_piloto.js); generar_listas_v2.py
+                        parte de ellas y escribe listas.js y listas.csv (versión 2). No se
+                        necesitan para correr la tarea.
+  preparar_hmetad.R     Convierte los datos al formato de HMeta-d (R o MATLAB).
+
+CÓMO CORRERLA
+  Sirve para sesiones presenciales y a distancia.
+  1. Abrir la dirección de la tarea (GitHub Pages) con Chrome, Edge o Firefox.
+  2. Escribir SOLO el código del participante (alfanumérico) y el número de sesión
+     (obligatorio, solo números; correlativo entre todos los lugares: 1, 2, 3...).
+     El lugar y las condiciones de cada sesión se anotan en la planilla de sesiones.
+     Presionar Comenzar.
+  3. La tarea pasa a pantalla completa. Al terminar, los datos se envían a DataPipe, que
+     los guarda en Google Drive (ver DATOS). Mientras se envían aparece "Guardando datos.
+     Por favor, no cierre esta página." y luego "Datos guardados. ¡Gracias por participar!
+     Ya puede cerrar esta página.", como en la réplica de la tarea original.
+  Teclas del participante: barra espaciadora para avanzar, flechas IZQUIERDA/DERECHA
+  para elegir el par, 1-4 para la confianza.
+  Para terminar antes: Ctrl + Shift + Q (los datos se guardan igual).
+
+  Si el navegador se cierra a mitad de una sesión, lo registrado hasta ahí se recupera de
+  dos formas:
+  - DataPipe lo deja en Google Drive unos 10 minutos después, como un archivo
+    .partial.json con el nombre del CSV (sirve también a distancia). Viene en el formato
+    de jsPsych, una entrada por pantalla; cada pregunta respondida trae su fila del CSV
+    en el campo "fila". preparar_hmetad.R los lee si se pone INCLUIR_PARCIALES <- TRUE
+    (opcional; necesita el paquete jsonlite).
+  - Queda un respaldo en ese navegador: abrir la tarea en ese navegador y usar el enlace
+    "Recuperar datos de sesiones interrumpidas" de la pantalla inicial.
+
+  Para revisar la tarea rápido (no con participantes): agregar ?rapido al final de la
+  dirección en la barra del navegador (…/index.html?rapido). Los tiempos se acortan
+  20 veces, aparece un aviso rojo y los datos quedan marcados con modo_rapido = 1. El
+  archivo también se envía a DataPipe, con el nombre terminado en _RAPIDO (como en la
+  réplica).
+
+ESTRUCTURA DE LA SESIÓN (estimado: unos 15 minutos)
+  1. Instrucciones: 7 diapositivas adaptadas de las de la tarea original (portada,
+     introducción, etapa de retención, etapa de recuerdo, confianza, repetición de listas y
+     práctica). Se avanza con la barra espaciadora. En la portada, el nombre del laboratorio
+     va entero al tamaño mayor.
+  2. Práctica: la de la tarea original: 20 pares de letras mayúsculas reales durante 30 s
+     y sus 5 preguntas (EF, AC, BN, BB y KM), con retroalimentación.
+  3. Tres bloques de 20 preguntas, en este orden: lista de 9 figuras (QWERTYUIO), lista de
+     9 figuras (ASDFGHJKL) y lista de 8 figuras (ZXCVBNMP). Solo estos 60 ensayos se usan
+     para el M-ratio.
+  La práctica parte directo desde la última diapositiva de instrucciones, y el primer bloque
+  desde la diapositiva "La práctica terminó", como en la original. Entre
+  un bloque y otro aparece el cartel de la original ("¡ATENCIÓN! UN NUEVO CICLO DE RETENCIÓN
+  Y RECUERDO ESTÁ POR EMPEZAR"), con la barra espaciadora en vez del "2". Al final aparece
+  la diapositiva de agradecimiento, con "Presione la BARRA ESPACIADORA para finalizar"
+  (en la original, "Presione 2 para finalizar"); al presionarla se guardan los datos.
+  Cada bloque: cruz de fijación de 1 s; luego la lista de 20 pares en una grilla de 4 x 5
+  durante 60 s. Cuando quedan 10 s aparece abajo, al centro, el aviso "Quedan 10 segundos",
+  como en la original (también en la práctica; se cambia en CONFIG.AVISO_SEG).
+  Luego, por cada par: cruz de fijación de 1 s (trazo normal); "¿Cuál estaba en la lista?",
+  con el par estudiado y un distractor (máximo 8 s), y "¿Cuán seguro/a está de su
+  respuesta?", de 1 (Muy Inseguro) a 4 (Muy Seguro) (máximo 30 s). Estas dos pantallas
+  tienen los textos, posiciones y tamaños de letra de las originales (medidos en sus
+  imágenes de 960 x 720, en proporción al alto de la pantalla); los glifos conservan su
+  tamaño. Bajo cada par dice "Flecha IZQUIERDA" / "Flecha DERECHA" (en la original, "Click
+  Izquierdo" / "Click Derecho"). Si no elige en 8 s, aparece "¡Muy lento!" al centro
+  durante 1 s y se pasa a la cruz siguiente, sin confianza (como la original; también en
+  la práctica).
+  Tamaño: un glifo típico (10 celdas) mide 5,3% del alto de la pantalla, como la original
+  (38 de 720 px), redondeado para que cada celda mida un número entero de píxeles (bordes
+  nítidos); por eso queda entre ~5% y ~5,6% según la pantalla. El valor real se registra en
+  alto_simbolo_px (en 1920 x 1080: 60 px, 5,6%).
+  Trazo: la fuente tiene un solo grosor; los trazos se engrosan +25% de una celda (redondeado
+  a píxeles enteros, así que queda entre +20% y +33% según la pantalla), sin perder nitidez.
+  Grilla de estudio (práctica y bloques) con el espaciado de la lista de práctica original,
+  que era 16:9 (1280 x 720), medido en alturas de glifo de la original (38 de 720 px):
+  columnas cada 5,81 y filas cada 3,28, centrada en la pantalla; 1 celda entre los dos
+  glifos de cada par. Las letras de la práctica van juntas, como texto.
+
+CÓMO ESTÁN ARMADAS LAS LISTAS (versión 2, 14-12-2026)
+  La versión 1 (la del piloto) siguió las reglas de la lista 05A original, con dos cambios
+  para quitar atajos (grilla desordenada y distractores pareados). La versión 2 parte de esas
+  listas y cambia la grilla y los distractores para bajar la dificultad; los pares, el orden
+  de las preguntas y el lado de la respuesta correcta son los mismos.
+  - Cada lista usa las figuras de una fila del teclado, como la original (la P pasa a la
+    tercera lista para que queden 9, 9 y 8). Ninguna figura se repite entre listas.
+  - 20 pares = 10 combinaciones de figuras, cada una en ambos órdenes (AB y BA). Como en
+    05A, cada figura va con sus vecinas de la fila (Q-W-E-...-O, y la última con la
+    primera), más 1 combinación extra en las listas de 9 (Q-T, A-G) y 2 en la de 8 (Z-B, C-M).
+  - Grilla de estudio, igual para todos: la de 05A, con las columnas intercaladas. En 05A, las
+    filas 1 y 2 tienen las 10 combinaciones en el orden de la fila del teclado (las extra al
+    final) y cada inverso va en la misma columna, dos filas más abajo. Aquí las columnas van
+    en el orden fijo 2-4-1-3-5, el mismo en los tres bloques: así ninguna celda comparte una
+    figura con la de al lado y la cadena no queda a la vista (arriba/abajo, en una columna por
+    bloque, y en diagonal sí pueden compartir). En el bloque 3 se invirtió un par de arriba
+    (B-Z, con Z-B abajo) para que la grilla no se relacione con el orden de la prueba.
+  - Cada par estudiado se pregunta una vez; 10 respuestas correctas a la izquierda y 10 a la
+    derecha (las dos preguntas de una misma combinación, en lados distintos).
+  - Distractor: una figura de la lista y una de otra lista, en ciclo (la lista 1 toma
+    figuras de la 2, la 2 de la 3 y la 3 de la 1), sin figuras en común con el par correcto.
+    Se armó a partir de los distractores de la versión 1, cambiando una de sus dos figuras.
+    Toda figura de la lista sale en algún distractor y se usan todas las figuras de la otra
+    lista; las apariciones de una misma figura ajena van separadas por al menos 4 preguntas.
+    La figura ajena sale 5 veces en cada posición de la pantalla (primera o segunda figura
+    del par de la izquierda o del de la derecha).
+  - Distractores pareados: 10 combinaciones, cada una en ambos órdenes, igual que los pares
+    correctos. Así, haber visto antes una combinación en la prueba no indica cuál es la
+    correcta (en 05A cada distractor salía una sola vez, de modo que una combinación
+    repetida siempre era la correcta). Las dos preguntas de una misma combinación correcta
+    llevan distractores distintos.
+  - Orden de las preguntas fijo para todos: las dos preguntas de una misma combinación
+    (correcta o distractora) van separadas por al menos 4 preguntas, nunca más de 3
+    respuestas correctas seguidas del mismo lado, y dos preguntas seguidas no repiten
+    figuras del par correcto.
+  - Instrucciones: los pares de ejemplo de las diapositivas combinan figuras de listas
+    distintas y se excluyeron de los distractores, así que no aparecen en la tarea. En la
+    pregunta de ejemplo, el distractor (EO) junta una figura de la lista de ejemplo con una
+    que no está en ella, como los de la tarea, y tampoco aparece en la tarea.
+  - La práctica es la de la original sin cambios, así que no sigue estas reglas (por ejemplo,
+    el distractor RT es el par estudiado TR invertido, y AA, NN y MM no se estudiaron).
+
+DATOS (un CSV por sesión: CODIGO_sSESION_FECHA.csv)
+  Durante la sesión, la extensión de DataPipe para jsPsych (jspsych/extension-pipe.js,
+  la misma de la réplica) va guardando cada pantalla, para recuperar las sesiones que se
+  cortan. Al terminar (o con Ctrl + Shift + Q), el CSV se envía a DataPipe (experimento
+  Ih1Q38yyEMW2, en CONFIG.DATAPIPE_ID), que lo guarda en Google Drive. Si llega, se borra
+  el respaldo del navegador. Si el envío falla (p. ej. sin internet), el CSV se descarga
+  en el computador y aparece un aviso para enviárselo a la persona a cargo del estudio,
+  como en la réplica. Con CONFIG.DATAPIPE_ID = '' no se envía nada: el CSV se descarga y
+  aparece el resumen para el investigador.
+  fase                 practica / principal
+  bloque               0 = práctica; 1, 2, 3 = bloques
+  lista, n_glifos      figuras de la lista (letras que ocupan en FUENTEFALSA.ttf) y cuántas son
+  seg_estudio          segundos de memorización de esa lista
+  ensayo_bloque        número de pregunta dentro del bloque (orden fijo de listas.js)
+  objetivo_izq/der     par estudiado; distractor_izq/der: distractor (letras de FUENTEFALSA)
+  posicion_en_grilla   ubicación del par estudiado en la lista (1 = arriba a la izquierda)
+  lado_correcto, respuesta, correcta, rt (s)
+  omitida              1 si no respondió en 8 s (sin respuesta ni confianza)
+  confianza_omitida    1 si eligió pero no dio la confianza en 30 s
+  confianza (1-4), rt_confianza (s)
+  lista_estudio        la lista completa, en el orden de la grilla
+  version_listas       versión de listas.js con que se tomó la sesión (2 = la actual; los datos
+                       del piloto, de la versión 1, no tienen esta columna)
+  alto_simbolo_px      alto de un glifo típico en píxeles de la pantalla
+  navegador, pantalla, ventana: para revisar la sesión
+
+ANÁLISIS
+  Poner los CSV en una carpeta "datos" junto a preparar_hmetad.R y ejecutarlo en R.
+  Excluye la práctica y los ensayos sin respuesta o sin confianza. Genera
+  datos_hmetad_ensayos.csv (paquete hmetad de R), nR_S1.csv y nR_S2.csv (HMeta-d en
+  MATLAB) y descriptivos_participantes.csv (con el acierto por bloque), y avisa si alguna
+  sesión se ve rara. Los CSV del piloto (listas de la versión 1, sin la columna
+  version_listas) no se mezclan con los de la versión 2: si están en la misma carpeta, el
+  script se detiene porque las columnas no coinciden.
+
+EN SALAS DE COMPUTACIÓN
+  - Revisar en qué carpeta descarga el navegador, por si algún envío falla y el CSV se
+    descarga.
+  - Si los computadores borran los cambios al reiniciar (p. ej. Deep Freeze), copiar
+    los CSV descargados antes de apagarlos.
+
+CITAS
+  de Leeuw, J. R. (2015). jsPsych: A JavaScript library for creating behavioral
+    experiments in a Web browser. Behavior Research Methods, 47(1), 1-12.

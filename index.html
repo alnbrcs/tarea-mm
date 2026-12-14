@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Tarea de metamemoria</title>
+  <link rel="stylesheet" href="jspsych/jspsych.css">
+  <link rel="stylesheet" href="fuentes/inter.css">
+  <link rel="stylesheet" href="diapositivas.css">
+  <script src="jspsych/jspsych.js"></script>
+  <script src="jspsych/plugin-html-keyboard-response.js"></script>
+  <script src="jspsych/plugin-fullscreen.js"></script>
+  <script src="jspsych/plugin-call-function.js"></script>
+  <script src="jspsych/extension-pipe.js"></script>
+  <script src="fuentes/fuentefalsa_glifos.js"></script>
+  <script src="listas.js"></script>
+  <script src="diapositivas.js"></script>
+  <script src="tarea.js"></script>
+  <style>
+    :root { --tam: 7vh; }
+    html, body { background: #fff; color: #000; margin: 0; height: 100%; }
+    #tarea { height: 100vh; }
+    #tarea:empty { height: 0; }
+    body, .jspsych-display-element, .jspsych-btn, .jspsych-display-element input,
+    .jspsych-display-element button { font-family: 'Inter', sans-serif; }
+    /* Todo el texto de la tarea en negrita, como las diapositivas de instrucciones */
+    .jspsych-display-element { font-weight: bold; }
+
+    /* Símbolos (glifos de FUENTEFALSA dibujados como SVG: 10 celdas = 1em) y letras de práctica */
+    .simbolo { font-size: var(--tam); line-height: 0; display: inline-block; }
+    .simbolo svg { display: block; fill: #000; }
+    /* Letras de la práctica: Inter de trazo normal, con la altura de mayúscula igual al alto de un glifo típico */
+    .letra { font-family: 'Inter', sans-serif; font-weight: normal; font-size: calc(var(--tam) / 0.727);
+             line-height: 1; display: inline-block; color: #000; }
+    /* entre los dos glifos de un par: SEPARACION_PAR celdas (10 celdas = --tam), como la original */
+    .par { display: inline-flex; align-items: center; gap: calc(var(--tam) / 10 * var(--sep-par, 1)); }
+    .par.letras { gap: 0; }
+
+    /* Estudio */
+    /* columnas cada COLUMNA_GLIFOS y filas cada FILA_GLIFOS alturas de glifo, con cada par centrado en su casilla y la
+       grilla centrada en la pantalla (fija y del tamaño de la ventana: sus márgenes exteriores pueden salir sin crear barras) */
+    .grilla { display: grid; grid-auto-rows: calc(var(--tam) * var(--fila)); place-content: center; align-items: center;
+              position: fixed; inset: 0; }   /* sin transform: así los bordes de los glifos siguen nítidos */
+    .celda { display: flex; justify-content: center; }
+
+    /* Prueba */
+    .fijacion { font-size: calc(var(--tam) * 0.8); line-height: 1; font-weight: normal; }   /* trazo normal, no negrita */
+    /* "¡Muy lento!": mismo tamaño de letra que el cartel entre bloques (mayúsculas de 4,44% del alto), al centro */
+    .muy-lento { font-family: 'Inter', sans-serif; font-weight: bold; font-size: calc(var(--u) * 6.11); line-height: 1; }
+
+    /* Elección y confianza: textos, posiciones y tamaños medidos en las pantallas originales (960 x 720), en
+       p = 1% del alto de un marco 4:3 centrado en la pantalla (p = u, como las diapositivas). Los glifos mantienen
+       su tamaño (--tam). El texto se iguala por la altura de mayúscula (Inter: 0,7275 em); con interlineado L, la
+       línea base queda a (L/2 + 0,3638) em del borde superior de la línea. */
+    .marco { --p: var(--u); position: fixed; inset: 0; margin: auto;
+             width: calc(var(--p) * 133.33); height: calc(var(--p) * 100); }
+    .marco > * { position: absolute; margin: 0; }
+    /* Consigna: mayúsculas de 31 px (4,31%), línea base a 222 px (30,8%), centrada */
+    .consigna { left: 0; right: 0; top: calc(var(--p) * 25.72); font-size: calc(var(--p) * 5.918); line-height: 1;
+                text-align: center; white-space: nowrap; }
+    /* Elección: cada par y su rótulo, centrados a 166 px (23,07%) a cada lado del centro. Los pares, a 371 px (51,56%)
+       de alto (promedio de las 60 imágenes: el par derecho queda 9 px más abajo que el izquierdo). */
+    .alt { top: 0; height: calc(var(--p) * 100); width: calc(var(--p) * 40); }
+    .alt.izq { left: calc(var(--p) * 23.597); }   /* 66,667 - 23,07 - 20 */
+    .alt.der { left: calc(var(--p) * 69.736); }   /* 66,667 + 23,07 - 20 */
+    .alt .par { position: absolute; left: 0; right: 0; justify-content: center;
+                top: calc(var(--p) * 41.5625); height: calc(var(--p) * 20); }
+    /* la tinta de los glifos ocupa las filas 1-10 de su caja de 11: se sube media celda para centrar la tinta */
+    .alt .par:not(.letras) { top: calc(var(--p) * 41.5625 - var(--tam) * 0.05); }
+    /* Rótulos: mayúsculas de 14 px (1,94%), líneas base a 471 y 494 px (65,4% y 68,6%) */
+    .tecla { position: absolute; margin: 0; left: 0; right: 0; top: calc(var(--p) * 62.847); font-size: calc(var(--p) * 2.673); line-height: 1.195;
+             text-align: center; white-space: nowrap; }
+    /* Confianza: columnas cada 222 px (30,88%), simétricas respecto del centro. Números de 32 px de alto (4,44%),
+       línea base a 386 px (53,6%); descriptores con mayúsculas de 23 px (3,19%), líneas base a 436 y 475 px
+       (60,6% y 66,0%) */
+    .opcion { top: 0; height: calc(var(--p) * 100); width: calc(var(--p) * 30);
+              left: calc(var(--p) * (51.667 + (var(--k) - 1.5) * 30.88)); }   /* centro: 66,667 + (k - 1,5) · 30,88 */
+    .opcion b, .opcion span { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; }
+    .opcion b { top: calc(var(--p) * 48.334); font-size: calc(var(--p) * 6.109); line-height: 1; }
+    .opcion span { top: calc(var(--p) * 56.25); font-size: calc(var(--p) * 4.391); line-height: 1.2336; }
+    /* Aviso de tiempo en la memorización: centrado abajo, a la misma altura que los pies de las diapositivas */
+    .aviso-tiempo { position: fixed; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 2.6vh;
+                    font-weight: normal; color: #000; visibility: hidden; }
+
+    /* Textos */
+    .texto { max-width: min(70vw, 120vh); font-size: 2.8vh; line-height: 1.5; text-align: left; }
+    .texto .titulo { font-size: 4vh; text-align: center; }
+    .continuar { color: #666; text-align: center; margin-top: 4vh; }
+    .retro { font-size: 4vh; }
+    .final { text-align: center; }
+    .archivo { font-size: 2.4vh; }
+
+    /* Pantalla inicial (investigador) */
+    #inicio { max-width: 560px; margin: 8vh auto; padding: 0 16px; font-size: 16px; line-height: 1.5; }
+    #inicio h1 { font-size: 24px; }
+    #inicio label { display: block; margin-top: 12px; }
+    #inicio input, #inicio button { font-family: inherit; }
+    #inicio input { font-size: 16px; padding: 6px 8px; width: 100%; box-sizing: border-box; }
+    #inicio button { font-size: 16px; padding: 8px 18px; margin-top: 18px; }
+    #inicio .nota { color: #555; font-size: 14px; }
+    #aviso-rapido { display: none; background: #b00020; color: #fff; padding: 8px 12px; font-weight: bold; }
+    .respaldo { margin: 6px 0; font-size: 14px; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <div id="aviso-rapido">MODO RÁPIDO: tiempos 20 veces más cortos, solo para revisar la tarea. No usar con participantes.</div>
+  <div id="inicio">
+    <h1>Tarea de metamemoria</h1>
+    <form id="formulario" autocomplete="off">
+      <label for="codigo">Código del participante (alfanumérico)</label>
+      <input id="codigo" name="codigo" required>
+      <label for="sesion">Sesión</label>
+      <input id="sesion" name="sesion" type="number" min="1" step="1" inputmode="numeric" required>
+      <button type="submit">Comenzar</button>
+    </form>
+    <p class="nota">Antes de comenzar: usa Chrome, Edge o Firefox. Para terminar antes, presiona Ctrl&nbsp;+&nbsp;Shift&nbsp;+&nbsp;Q.</p>
+    <p class="nota"><a href="#" id="ver-respaldos">Recuperar datos de sesiones interrumpidas</a></p>
+    <div id="respaldos"></div>
+  </div>
+  <div id="tarea"></div>
+</body>
+</html>

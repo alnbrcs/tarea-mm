@@ -1,0 +1,73 @@
+/* Diapositivas de instrucciones (adaptadas de la tarea original).
+   Todo se mide en "u" = 1% del alto de la diapositiva, que mantiene la proporción 4:3
+   y se ajusta a cualquier pantalla. */
+:root { --u: min(1vh, 0.75vw); }
+
+.diapo {
+  position: relative; box-sizing: border-box;
+  width: calc(var(--u) * 133.33); height: calc(var(--u) * 100);
+  margin: 0 auto; padding: calc(var(--u) * 3) calc(var(--u) * 5) 0;
+  font-family: 'Inter', sans-serif; font-weight: bold; color: #000;
+  font-size: calc(var(--u) * 2.5); line-height: 1.3; text-align: center; background: #fff;
+}
+.diapo p { margin: 0; }
+.d-titulo { font-size: calc(var(--u) * 4.6); margin-bottom: calc(var(--u) * 2.5) !important; }
+.d-sub { font-size: calc(var(--u) * 2.6); margin-bottom: calc(var(--u) * 3) !important; }
+.d-azul { color: #0000ff; } .d-verde { color: #008000; } .d-naranja { color: #e46c0a; }
+.d-rojo { color: #c0504d; } .d-rojo-vivo { color: #ff0000; } .d-azul-osc { color: #0000cc; }
+.d-lista { list-style: none; margin: 0; padding: 0; text-align: justify; }
+.d-lista li { position: relative; padding-left: calc(var(--u) * 4.5); margin-bottom: calc(var(--u) * 2); }
+.d-lista li::before { content: "-"; position: absolute; left: calc(var(--u) * 0.5); }
+/* Textos de pie: centrados abajo, a la misma altura que el aviso de tiempo de la tarea (4vh) */
+.d-pie, .d-pie-investigador { position: fixed; left: 0; right: 0; bottom: 4vh; text-align: center; }
+.d-pie { font-style: italic; font-size: calc(var(--u) * 2.4); }
+.d-pie-investigador { font-weight: normal; font-size: calc(var(--u) * 1.5); color: #aaa; }
+.d-centro { display: flex; justify-content: center; }
+.d-cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--u) * 3); align-items: start; }
+.d-col-titulo { font-size: calc(var(--u) * 2.9); margin-bottom: calc(var(--u) * 2) !important; }
+
+/* Portada */
+.d-logos { display: flex; justify-content: center; align-items: center; gap: calc(var(--u) * 6);
+           margin-top: calc(var(--u) * 6); }
+.d-logos img:first-child { height: calc(var(--u) * 15); }
+.d-logos img:last-child { height: calc(var(--u) * 10); }
+/* Nombre del laboratorio: las dos líneas al tamaño de la mayor (Alan, 22-11); el bloque mantiene su centro vertical */
+.d-portada { margin-top: calc(var(--u) * 19.6); }
+.d-portada p { font-size: calc(var(--u) * 6.4); }
+.d-portada p:last-child { margin-top: calc(var(--u) * 1.5); }
+
+/* Saludo */
+.d-icono { height: calc(var(--u) * 31); margin-top: calc(var(--u) * 5); }
+
+/* Final */
+.d-final { padding-top: calc(var(--u) * 26); font-size: calc(var(--u) * 6); line-height: 1.6; }
+/* Cartel entre bloques: medidas del original (960 x 720): mayúsculas de 32 px de alto (4,44% del alto),
+   renglones cada 92 px (12,8%), la primera línea empieza a 146 px (20,3%) */
+.d-ciclo { padding-top: calc(var(--u) * 13.1); font-size: calc(var(--u) * 6.11); line-height: 2.09; }
+.d-verde-ciclo { color: #00b050; }
+
+/* Esquemas: pantallas en miniatura en cascada, con flecha de tiempo */
+.m-casc { position: relative; flex: none; }
+.m-casc > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.m-pant {
+  position: absolute; box-sizing: border-box; background: #fff; border: calc(var(--u) * 0.35) solid #000;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden;
+  font-family: 'Inter', sans-serif; font-weight: normal;
+}
+.m-pant .simbolo { font-size: calc(var(--u) * var(--mw) * 0.1 * var(--ms, 1)); }
+.m-cruz { font-size: calc(var(--u) * var(--mw) * 0.25); font-weight: normal; line-height: 1; }
+.m-grilla { display: grid; grid-template-columns: repeat(3, auto); column-gap: calc(var(--u) * var(--mw) * 0.085);
+            row-gap: calc(var(--u) * var(--mw) * 0.062); }
+.m-par { display: inline-flex; gap: calc(var(--u) * var(--mw) * 0.01 * var(--ms, 1)); }   /* 1 celda, como en la tarea */
+/* Elección y confianza en miniatura: las mismas clases de la tarea (.consigna, .alt, .tecla, .opcion: ver index.html),
+   con p = 1% del alto interior de la miniatura y --tam = el tamaño de glifo de la miniatura */
+.m-marco { position: absolute; left: 50%; top: 0; font-weight: bold;
+           --p: calc(var(--u) * (var(--mw) * 0.75 - 0.7) / 100); --tam: calc(var(--u) * var(--mw) * 0.1 * var(--ms, 1));
+           width: calc(var(--p) * 133.33); height: calc(var(--p) * 100); margin-left: calc(var(--p) * -66.667); }
+.m-marco > * { position: absolute; margin: 0; }
+.m-tiempo { position: absolute; font-style: italic; font-weight: normal; font-size: calc(var(--u) * 2.3); }
+.m-nota {
+  position: absolute; box-sizing: border-box; background: #fff; border: calc(var(--u) * 0.2) solid #000;
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 0.9); font-size: calc(var(--u) * 1.6); line-height: 1.2;
+  text-align: left; box-shadow: calc(var(--u) * 0.4) calc(var(--u) * 0.4) 0 rgba(0, 0, 0, 0.25);
+}
